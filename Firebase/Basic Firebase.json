@@ -1,0 +1,155 @@
+{
+  "name": "Basic Firebase",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 20
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0ac6b41e-69a1-46c5-bf5c-7c96390fe0be",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash-thinking-exp-01-21",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash-thinking-exp-01-21"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Please create a motivational message of two sentences"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b4c1483b-cbbe-4208-8588-08c356fede3f",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vl4De88wtj1bw0Ng",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a9adaf9-62db-45e9-a73b-e7fe33c603ed",
+              "name": "message",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "1600b6dd-129c-4b22-82b4-5c2edd0483af",
+              "name": "timestamp",
+              "value": "={{ $('Schedule Trigger').item.json.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        0
+      ],
+      "id": "93345cba-a825-4f62-aa93-c20deb549d45",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "create",
+        "projectId": "infocollect-ee31c",
+        "collection": "motivationalLogs",
+        "columns": "message, timestamp"
+      },
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        768,
+        0
+      ],
+      "id": "691f6e2e-5909-4e43-a00f-149b4e9af04d",
+      "name": "Create a document",
+      "credentials": {
+        "googleApi": {
+          "id": "0uwKJzYeWNHjk9ur",
+          "name": "Google Firebase Cloud Firestore account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "19af2a5b-d532-49bb-8c2d-1b29b2752d7e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8bff4a8ffec43e9e59f0078006e51ea277d4db23c2fa153cf4d1fa8d718c72ab"
+  },
+  "id": "pm2xilxkIvZMIHuO",
+  "tags": []
+}

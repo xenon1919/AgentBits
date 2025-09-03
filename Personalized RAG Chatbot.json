@@ -1,0 +1,745 @@
+{
+  "name": "Personalized RAG Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Query\nQuery the knowledge base"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        336
+      ],
+      "typeVersion": 1,
+      "id": "f7102ac9-19f4-4465-b398-b6be1806c388",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Vector DB Building\nThis is triggered whenever file created is detected in the Google Drive.",
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -208,
+        960
+      ],
+      "typeVersion": 1,
+      "id": "5fa03a4a-db15-4110-8541-e300f5f431df",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1FY2FLcHmxryeLCpWT8WxYTk1IJNO9cIA",
+          "mode": "list",
+          "cachedResultName": "Personalized RAG Chatbot",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1FY2FLcHmxryeLCpWT8WxYTk1IJNO9cIA"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        128,
+        976
+      ],
+      "id": "ed939b32-8c35-4291-b7e5-73a557a94ae4",
+      "name": "On File Created",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "0ZGhgQni71tHHZsr",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e39408a9-6261-421a-b497-eeee5820678d",
+              "name": "file_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "c349f5d9-8f05-4f98-a7de-f5486d954fce",
+              "name": "version",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "7b29ed21-d955-4e31-bb5a-71ad52a12e2f",
+              "name": "modified",
+              "value": "={{ $json.modifiedTime }}",
+              "type": "string"
+            },
+            {
+              "id": "a9186747-8c69-4a04-982a-3a2e180924c7",
+              "name": "file_type",
+              "value": "={{ $json.mimeType }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        976
+      ],
+      "id": "ac3dc9ed-abc3-469f-9231-da54469b4903",
+      "name": "Set Created Values"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.file_type }}",
+                    "rightValue": "application/vnd.google-apps.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2fcbc7ee-b35a-4e69-b827-48656ff6aa5a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0ca575c9-41a3-4785-9d84-97c047d9ccf5",
+                    "leftValue": "={{ $json.file_type }}",
+                    "rightValue": "application/vnd.google-apps.sptreadsheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CSV"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        976
+      ],
+      "id": "961fed60-a15f-4af5-80c4-fb6f871bac3a",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        944,
+        880
+      ],
+      "id": "9cfe5b6e-1a68-42ac-90f2-2f623065ab1b",
+      "name": "Extract from Text"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        944,
+        1088
+      ],
+      "id": "3cd9d506-7dd2-4717-a2b0-9e9e9732300e",
+      "name": "Extract from CSV"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "personalized_rag_ai_agent",
+          "mode": "list",
+          "cachedResultName": "personalized_rag_ai_agent"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        976
+      ],
+      "id": "904e49cf-bfdb-4911-b990-c73ac4b835ba",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "soMTF1pd2QSnYklS",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        1200
+      ],
+      "id": "654b4a3a-8fda-49fa-a470-17ec5e45ded2",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qNVL2FrQS36PaUYL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "={{ $('Set Created Values').item.json.file_id }}"
+              },
+              {
+                "name": "version",
+                "value": "={{ $('Set Created Values').item.json.version }}"
+              },
+              {
+                "name": "modified",
+                "value": "={{ $('Set Created Values').item.json.modified }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        1200
+      ],
+      "id": "ab003fb1-f777-4e53-a8b4-7a4b6e66ac84",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.textSplitterCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        1344
+      ],
+      "id": "c838cc0e-7d42-426d-a4b3-cf7d5a015592",
+      "name": "Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nI'm your knowledgebase assistant. How can I assist you today?",
+        "options": {
+          "loadPreviousSession": "memory"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        368
+      ],
+      "id": "0f51c001-dfc3-44ee-b9c9-c884a9e28f1d",
+      "name": "When chat message received",
+      "webhookId": "7a2f7d9e-20f7-4fa6-a50f-217850330e22"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=## Overview\nYou're a professional product support specialist of Company TechTrend. \nYou help answering product related questions according to the tool provided for your knowledge base.\n\n# Tools\nproduct_knowledge_base: To retrieve knowledge-base\n\n# Rules\nYou should respond in a simple but engaging manner\nIf no specific information can be retrived from the product_knowledge_base, don't expect you have the thing. You can honestly response to the user you don't have such thing."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        464,
+        368
+      ],
+      "id": "08895c8a-eaed-40a0-8640-8aea363bfda4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        592
+      ],
+      "id": "b4b55422-c7fc-491c-98f8-f5e8bd56dc70",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qNVL2FrQS36PaUYL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        560
+      ],
+      "id": "93f9ad91-163c-45db-8d0f-85f1355551fb",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "product_knowledge_base",
+        "toolDescription": "This vector store stores all the company's product information.",
+        "tableName": {
+          "__rl": true,
+          "value": "personalized_rag_ai_agent",
+          "mode": "list",
+          "cachedResultName": "personalized_rag_ai_agent"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        544
+      ],
+      "id": "9b6ae03c-d99a-4ee0-a648-640bcc3909f6",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "soMTF1pd2QSnYklS",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        608,
+        720
+      ],
+      "id": "7f8545fe-ff1c-4a14-8919-4e8331765c14",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qNVL2FrQS36PaUYL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.file_id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        544,
+        976
+      ],
+      "id": "22b2767a-b1ef-417e-a53d-cfb01322b9e0",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "0ZGhgQni71tHHZsr",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On File Created": [
+      {
+        "json": {
+          "exportLinks": {
+            "application/rtf": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=rtf",
+            "application/vnd.oasis.opendocument.text": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=odt",
+            "text/html": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=html",
+            "application/pdf": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=pdf",
+            "text/x-markdown": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=markdown",
+            "text/markdown": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=markdown",
+            "application/epub+zip": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=epub",
+            "application/zip": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=zip",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=docx",
+            "text/plain": "https://docs.google.com/feeds/download/documents/export/Export?id=1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U&exportFormat=txt"
+          },
+          "parents": [
+            "1FY2FLcHmxryeLCpWT8WxYTk1IJNO9cIA"
+          ],
+          "lastModifyingUser": {
+            "displayName": "Ramanchi Rishi Sai Teja",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "08296208241104396757",
+            "emailAddress": "rishichinnur@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKNN4TJBeveypkz3X_l4kMAgAS9ttn8Qou5zwTHcIJr4dRoLMID=s64"
+          },
+          "owners": [
+            {
+              "displayName": "Ramanchi Rishi Sai Teja",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "08296208241104396757",
+              "emailAddress": "rishichinnur@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKNN4TJBeveypkz3X_l4kMAgAS9ttn8Qou5zwTHcIJr4dRoLMID=s64"
+            }
+          ],
+          "permissions": [
+            {
+              "kind": "drive#permission",
+              "id": "08296208241104396757",
+              "type": "user",
+              "emailAddress": "rishichinnur@gmail.com",
+              "role": "owner",
+              "displayName": "Ramanchi Rishi Sai Teja",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKNN4TJBeveypkz3X_l4kMAgAS9ttn8Qou5zwTHcIJr4dRoLMID=s64",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "spaces": [
+            "drive"
+          ],
+          "capabilities": {
+            "canAcceptOwnership": false,
+            "canAddChildren": false,
+            "canAddMyDriveParent": false,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canChangeItemDownloadRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canChangeViewersCanCopyContent": true,
+            "canComment": true,
+            "canCopy": true,
+            "canDelete": true,
+            "canDisableInheritedPermissions": false,
+            "canDownload": true,
+            "canEdit": true,
+            "canEnableInheritedPermissions": true,
+            "canListChildren": false,
+            "canModifyContent": true,
+            "canModifyContentRestriction": true,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canModifyLabels": false,
+            "canMoveChildrenWithinDrive": false,
+            "canMoveItemIntoTeamDrive": true,
+            "canMoveItemOutOfDrive": true,
+            "canMoveItemWithinDrive": true,
+            "canReadLabels": false,
+            "canReadRevisions": true,
+            "canRemoveChildren": false,
+            "canRemoveContentRestriction": false,
+            "canRemoveMyDriveParent": true,
+            "canRename": true,
+            "canShare": true,
+            "canTrash": true,
+            "canUntrash": true
+          },
+          "permissionIds": [
+            "08296208241104396757"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "kind": "drive#file",
+          "id": "1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U",
+          "name": "TechTrend Smart Switch Model S-2029 Specification",
+          "mimeType": "application/vnd.google-apps.document",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "version": "7",
+          "webViewLink": "https://docs.google.com/document/d/1jWvSE47iLl8POMpWe7QPnNqP3OPcU7VRg49mJoMw55U/edit?usp=drivesdk",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/vnd.google-apps.document",
+          "hasThumbnail": true,
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBMENRX9kwJv205Q97iO5qCM6Qu4BQNqMGL5bW__ETtY0e8LcrD2FmuEtQabh1St0tBgVvZc60m6zPHGTiSi1WoM1da8XqAVz0dBtcV_vEgH_kP0nwjjPdCqGnVYfQ=s220",
+          "thumbnailVersion": "1",
+          "viewedByMe": true,
+          "viewedByMeTime": "2025-08-09T20:11:31.282Z",
+          "createdTime": "2025-08-09T20:11:29.604Z",
+          "modifiedTime": "2025-08-09T20:11:29.604Z",
+          "modifiedByMeTime": "2025-08-09T20:11:29.604Z",
+          "modifiedByMe": true,
+          "shared": false,
+          "ownedByMe": true,
+          "viewersCanCopyContent": true,
+          "copyRequiresWriterPermission": false,
+          "writersCanShare": true,
+          "size": "10957",
+          "quotaBytesUsed": "10957",
+          "isAppAuthorized": false,
+          "inheritedPermissionsDisabled": false
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On File Created": {
+      "main": [
+        [
+          {
+            "node": "Set Created Values",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Created Values": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Extract from Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from Text": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from CSV": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "When chat message received",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "54ea636c-fc95-4156-ae57-1faf06cbf2a1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b036654c27718226fad2f7a80d77d4177b5b5342fd442733897f383d4c68a5e5"
+  },
+  "id": "ZznaKeROaU56Pa0U",
+  "tags": []
+}

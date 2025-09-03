@@ -1,0 +1,136 @@
+{
+  "name": "Simple Chatbot using Gemini API",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "id": "cd6733d7-1b2b-4626-b295-34743ab5b6f9",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        448,
+        416
+      ],
+      "webhookId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {
+          "maxOutputTokens": 2048,
+          "temperature": 0.7,
+          "topP": 0.9
+        }
+      },
+      "id": "a93fc559-6435-40d5-adc2-c93057d864c6",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        976,
+        624
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qNVL2FrQS36PaUYL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "1628d457-526f-46ec-b056-6c7f9a749c3d",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        1184,
+        592
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "agent": "conversationalAgent",
+        "promptType": "define",
+        "text": "=You are a helpful AI assistant. Your task is to engage in friendly conversation with users and answer their questions to the best of your ability. Be polite, informative, and concise in your responses.\n\nUser message: {{ $json.chatInput }}",
+        "options": {}
+      },
+      "id": "f93459b8-d820-4ddc-98af-1b64a81d3f6f",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1024,
+        272
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "content": "## Simple Gemini Chatbot\n\nThis workflow creates a basic chatbot using:\n- Google Gemini API for AI responses\n- Window Buffer Memory for conversation context\n- Chat Trigger for web interface",
+        "height": 150,
+        "width": 350
+      },
+      "id": "5d70ea5a-1021-4cdc-ad41-36ab2ac26c72",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        656,
+        112
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "13f6ec88-2534-4c49-af79-8282aaab373b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b036654c27718226fad2f7a80d77d4177b5b5342fd442733897f383d4c68a5e5"
+  },
+  "id": "wJSH4xauRnWSPIO6",
+  "tags": []
+}

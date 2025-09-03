@@ -1,0 +1,108 @@
+{
+  "name": "Firebase + Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "create",
+        "projectId": "infocollect-ee31c",
+        "collection": "users",
+        "columns": "=name, email phone",
+        "simple": ""
+      },
+      "id": "6296c52f-a8a1-4db1-bc4e-4ac08f5a1312",
+      "name": "Store Data to FB",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        224
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleApi": {
+          "id": "0uwKJzYeWNHjk9ur",
+          "name": "Google Firebase Cloud Firestore account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "store-user",
+        "options": {}
+      },
+      "id": "d8ef673f-4396-4c1a-af75-f0d24fb5145c",
+      "name": "Get Data from UI",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        352
+      ],
+      "webhookId": "437e2e2b-44e6-4e01-9300-62386942e25b"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "subject": "It works, it is a piece of cake.",
+        "message": "Yoooo Swathiiiiii, indulo emundi baane work avtundi gaa",
+        "toList": [
+          "rishichinnur@gmail.com"
+        ],
+        "additionalFields": {}
+      },
+      "id": "76f8ebcb-b527-4c4a-aaeb-a60f3c70e21e",
+      "name": "Send Data via Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        272
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Q8ovmdV4JMM1G53d",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Store Data to FB": {
+      "main": [
+        [
+          {
+            "node": "Send Data via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Data from UI": {
+      "main": [
+        [
+          {
+            "node": "Store Data to FB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "aff26370-7322-4631-8a61-750d0552e714",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8bff4a8ffec43e9e59f0078006e51ea277d4db23c2fa153cf4d1fa8d718c72ab"
+  },
+  "id": "A4ptfsvWOdZcLkHH",
+  "tags": []
+}
